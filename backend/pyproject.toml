@@ -1,0 +1,80 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "S", "C4", "SIM", "RUF"]
+ignore = ["S101", "RUF012", "DJ001", "E501", "DJ008"]  # ruff format owns line length; append-only records are not shown in admin
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S311"]
+"apps/*/migrations/*" = ["ALL"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+disallow_untyped_calls = false  # channels/celery are untyped; our own code is strict
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["migrations/", "tests/"]
+
+[[tool.mypy.overrides]]
+# The DRF views are a thin layer over typed services and are exercised by tests/test_api.py;
+# the DRF stubs cannot see our soft-delete managers, so type errors there are noise.
+module = ["apps.api.views"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+# DRF's generic viewsets are verbose to parametrise; the API layer is thin and covered by tests.
+module = ["apps.api.*"]
+disallow_any_generics = false
+disallow_untyped_decorators = false
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "channels.*", "channels_redis.*", "pgvector.*", "prometheus_client.*", "phonenumbers.*", "fastembed.*"]
+ignore_missing_imports = true
+follow_untyped_imports = true
+
+[[tool.mypy.overrides]]
+module = ["apps.*.tasks", "apps.conversations.tasks", "config.*"]
+disallow_untyped_decorators = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers --reuse-db --ds=config.settings.test"
+asyncio_mode = "auto"
+markers = ["eval: real-LLM quality evals (cost money, run nightly or on demand)"]
+
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/migrations/*", "*/tests/*", "*/management/commands/gen_docs.py", "*/management/commands/load_report.py"]  # dev tooling exercised by scripts/
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+
+[tool.importlinter]
+root_packages = ["apps"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Pure domain code must not import Django, DRF, Celery or Channels"
+type = "forbidden"
+source_modules = [
+    "apps.agent.domain", "apps.viewings.domain", "apps.people.domain", "apps.conversations.domain",
+    "apps.ingest.domain", "apps.catalog.domain", "apps.crm.domain", "apps.core.domain",
+]
+forbidden_modules = ["django", "rest_framework", "celery", "channels"]
+
+[[tool.importlinter.contracts]]
+name = "Models and domain never import the API or realtime layers"
+type = "forbidden"
+source_modules = [
+    "apps.core.models", "apps.people.models", "apps.catalog.models", "apps.conversations.models",
+    "apps.viewings.models", "apps.ingest.models", "apps.agent.models", "apps.crm.models",
+]
+forbidden_modules = ["apps.api", "apps.realtime", "apps.agent.tools", "apps.agent.pipeline"]

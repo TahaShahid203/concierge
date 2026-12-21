@@ -1,0 +1,46 @@
+{
+  "access_rules": {
+    "sha256": "3b074cf30becd0424f3cf20f2b6a4af1a1425ba3f77a88a53290f234b9dd472d",
+    "version": 1
+  },
+  "classifier": {
+    "sha256": "093c9c82fb5117cea4b00c62890b8d9df068487c8c3ab7cb9a2740f34ef76307",
+    "version": 1
+  },
+  "core": {
+    "sha256": "cd42c86706654cb6b1392d9891a78b271b88f9ce1edce4e5e34763b147eb533f",
+    "version": 1
+  },
+  "handoff": {
+    "sha256": "053a2eca9b29284accbf19ee0a57076bb4ca9991db9c71cf6ee7263c628e9499",
+    "version": 1
+  },
+  "multi_listing": {
+    "sha256": "be571a5d9fe48558163b8bf5707783cb23edfa28cec0a7eaf27837fa301a557c",
+    "version": 1
+  },
+  "offer_handling": {
+    "sha256": "4e3faaa99537c259b29a562ee45bf61e8ddfbbf9717bea028b6bc714c3ca3c3e",
+    "version": 1
+  },
+  "qualification": {
+    "sha256": "6f94302b39fa2337696bc42a77f8e2ffa76213388cf503a3c1ff4096b9c587c5",
+    "version": 1
+  },
+  "staff_actions": {
+    "sha256": "9341177b341c870a11bc8018b72c546426ecb91711f5d5ffaf2785254c1580ef",
+    "version": 1
+  },
+  "staff_assistant": {
+    "sha256": "dddb52d2af212fc12e84dc8453b4c03f2525811d2c63d23fe41f47ffd0f668f8",
+    "version": 1
+  },
+  "summarizer": {
+    "sha256": "d6b7286c774ddd35907c6782efecb966a96687d37e0729dfa67d8e94074f1305",
+    "version": 1
+  },
+  "viewing_flow": {
+    "sha256": "4777197303f18bf518fb558a3d55426dae7a33d37bc12a7d806aebf66f688c3c",
+    "version": 2
+  }
+}
