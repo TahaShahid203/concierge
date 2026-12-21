@@ -1,0 +1,16 @@
+# Architecture decision records
+
+- [0001 Listing facts live in SQL; RAG is only for prose](0001-structured-sql-for-listing-facts.md)
+- [0002 The model has no booking tool](0002-the-model-cannot-book.md)
+- [0003 A narrow classifier decides what counts as 'yes'](0003-narrow-confirmation-classifier.md)
+- [0004 Postgres remembers, Redis only delivers](0004-postgres-is-the-source-of-truth.md)
+- [0005 Intents are declared first and verified in code](0005-declare-intents-then-verify.md)
+- [0006 A plain Python agent loop, no framework](0006-plain-python-agent-loop.md)
+- [0007 Staff can steer the agent, within four hard rails](0007-staff-instructions-are-authoritative.md)
+- [0008 All writes go through services; the React app does all CRUD](0008-react-only-crud-and-service-layer.md)
+- [0009 Live updates over WebSockets, published after commit](0009-websockets-after-commit.md)
+- [0010 Natural pacing yes, pretending to be human no](0010-identity-and-pacing.md)
+- [0011 Opt-out is whole-message STOP, STOPALL or UNSUBSCRIBE](0011-opt-out-keywords.md)
+- [0012 Sending is at-least-once](0012-at-least-once-sending.md)
+- [0013 The staff assistant proposes; the human approves](0013-staff-assistant-proposes-humans-approve.md)
+- [0014 A staff instruction can authorise the agent to schedule](0014-instructions-authorise-scheduling.md)

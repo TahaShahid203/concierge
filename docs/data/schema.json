@@ -1,0 +1,1767 @@
+{
+  "AuditEntry": {
+    "app": "core",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "action",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "model",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "object_id",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "changes",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "staff",
+        "to": "Staff",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "auditentry_action_valid"
+    ]
+  },
+  "AgencySettings": {
+    "app": "core",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "agency_name",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "tone",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "timezone",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "business_hours",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "handoff_due_minutes",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "viewing_staff_due_minutes",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "updated_by",
+        "to": "Staff",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "agencysettings_singleton"
+    ]
+  },
+  "Staff": {
+    "app": "people",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "password",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "last_login",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "is_superuser",
+        "type": "BooleanField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "deleted_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "email",
+        "type": "EmailField",
+        "pk": false
+      },
+      {
+        "name": "name",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "display_name",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "public_phone",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "public_email",
+        "type": "EmailField",
+        "pk": false
+      },
+      {
+        "name": "share_contact_with_leads",
+        "type": "BooleanField",
+        "pk": false
+      },
+      {
+        "name": "is_staff",
+        "type": "BooleanField",
+        "pk": false
+      },
+      {
+        "name": "is_active",
+        "type": "BooleanField",
+        "pk": false
+      },
+      {
+        "name": "groups",
+        "type": "ManyToManyField",
+        "pk": false
+      },
+      {
+        "name": "user_permissions",
+        "type": "ManyToManyField",
+        "pk": false
+      }
+    ],
+    "relations": [],
+    "constraints": []
+  },
+  "Lead": {
+    "app": "people",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "deleted_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "phone_number",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "name",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "email",
+        "type": "EmailField",
+        "pk": false
+      },
+      {
+        "name": "budget_min",
+        "type": "BigIntegerField",
+        "pk": false
+      },
+      {
+        "name": "budget_max",
+        "type": "BigIntegerField",
+        "pk": false
+      },
+      {
+        "name": "bedrooms_min",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "timeline",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "qualification",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "qualification_reason",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "is_opted_out",
+        "type": "BooleanField",
+        "pk": false
+      },
+      {
+        "name": "crm_external_id",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "form_sent_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "asked_counts",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "declined_fields",
+        "type": "ArrayField",
+        "pk": false
+      },
+      {
+        "name": "facts_updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "areas_wanted",
+        "type": "ManyToManyField",
+        "pk": false
+      }
+    ],
+    "relations": [],
+    "constraints": [
+      "lead_phone_unique_alive",
+      "lead_budget_max_gte_min",
+      "lead_timeline_valid",
+      "lead_qualification_valid"
+    ]
+  },
+  "ConsentEvent": {
+    "app": "people",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "phone_number",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "event_type",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "keyword",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "lead",
+        "to": "Lead",
+        "nullable": true
+      },
+      {
+        "field": "message",
+        "to": "Message",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "consentevent_type_valid"
+    ]
+  },
+  "Area": {
+    "app": "catalog",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "deleted_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "name",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "slug",
+        "type": "SlugField",
+        "pk": false
+      }
+    ],
+    "relations": [],
+    "constraints": [
+      "area_slug_alive"
+    ]
+  },
+  "Listing": {
+    "app": "catalog",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "deleted_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "ref",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "title",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "address_line",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "city",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "property_type",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "bedrooms",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "bathrooms",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "floor_area_sqm",
+        "type": "PositiveIntegerField",
+        "pk": false
+      },
+      {
+        "name": "price",
+        "type": "BigIntegerField",
+        "pk": false
+      },
+      {
+        "name": "currency",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "description",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "features",
+        "type": "ArrayField",
+        "pk": false
+      },
+      {
+        "name": "available_from",
+        "type": "DateField",
+        "pk": false
+      },
+      {
+        "name": "access_method",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "access_info",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "access_secret",
+        "type": "TextField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "area",
+        "to": "Area",
+        "nullable": false
+      }
+    ],
+    "constraints": [
+      "listing_ref_alive",
+      "listing_price_positive",
+      "listing_type_valid",
+      "listing_status_valid",
+      "listing_access_valid"
+    ]
+  },
+  "Document": {
+    "app": "catalog",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "deleted_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "kind",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "title",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "body",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "content_hash",
+        "type": "CharField",
+        "pk": false
+      }
+    ],
+    "relations": [],
+    "constraints": [
+      "document_kind_valid"
+    ]
+  },
+  "Chunk": {
+    "app": "catalog",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "ord",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "text",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "embedding",
+        "type": "VectorField",
+        "pk": false
+      },
+      {
+        "name": "embedding_model",
+        "type": "CharField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "document",
+        "to": "Document",
+        "nullable": true
+      },
+      {
+        "field": "listing",
+        "to": "Listing",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "chunk_exactly_one_source",
+      "chunk_doc_unique",
+      "chunk_listing_unique"
+    ]
+  },
+  "Conversation": {
+    "app": "conversations",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "deleted_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "channel",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "message_count",
+        "type": "PositiveIntegerField",
+        "pk": false
+      },
+      {
+        "name": "unread_count",
+        "type": "PositiveIntegerField",
+        "pk": false
+      },
+      {
+        "name": "last_message_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "last_message_preview",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "last_inbound_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "closed_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "turn_due_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "lease_owner",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "lease_expires_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "lead",
+        "to": "Lead",
+        "nullable": false
+      },
+      {
+        "field": "assigned_to",
+        "to": "Staff",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "conversation_one_per_lead_channel",
+      "conversation_human_active_has_owner",
+      "conversation_status_valid",
+      "conversation_channel_valid"
+    ]
+  },
+  "Message": {
+    "app": "conversations",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "direction",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "sender",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "content_type",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "payload",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "body",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "provider_message_id",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "send_attempts",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "error",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "gate_outcome",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "conversation",
+        "to": "Conversation",
+        "nullable": false
+      },
+      {
+        "field": "reply_to",
+        "to": "Message",
+        "nullable": true
+      },
+      {
+        "field": "handled_by_run",
+        "to": "AgentRun",
+        "nullable": true
+      },
+      {
+        "field": "produced_by_run",
+        "to": "AgentRun",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "message_provider_id_unique",
+      "message_direction_valid",
+      "message_sender_valid",
+      "message_content_type_valid",
+      "message_status_valid"
+    ]
+  },
+  "Handoff": {
+    "app": "conversations",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "category",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "priority",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "raised_by",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "lead_wants",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "already_done",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "human_must_do",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "context",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "due_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "overdue_notified_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "resolution_note",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "resolved_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "conversation",
+        "to": "Conversation",
+        "nullable": false
+      },
+      {
+        "field": "resolved_by",
+        "to": "Staff",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "handoff_one_open_per_conversation",
+      "handoff_category_valid",
+      "handoff_priority_valid",
+      "handoff_raised_by_valid"
+    ]
+  },
+  "ConversationListing": {
+    "app": "conversations",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "handle",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "conversation",
+        "to": "Conversation",
+        "nullable": false
+      },
+      {
+        "field": "listing",
+        "to": "Listing",
+        "nullable": false
+      },
+      {
+        "field": "first_pitched_message",
+        "to": "Message",
+        "nullable": true
+      },
+      {
+        "field": "last_mentioned_message",
+        "to": "Message",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "shortlist_listing_once",
+      "shortlist_handle_unique",
+      "shortlist_status_valid"
+    ]
+  },
+  "StaffInstruction": {
+    "app": "conversations",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "text",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "expires_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "revoked_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "access_secret_listings",
+        "type": "ManyToManyField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "conversation",
+        "to": "Conversation",
+        "nullable": false
+      },
+      {
+        "field": "staff",
+        "to": "Staff",
+        "nullable": false
+      },
+      {
+        "field": "revoked_by",
+        "to": "Staff",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "instruction_status_valid"
+    ]
+  },
+  "ConversationSummary": {
+    "app": "conversations",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "text",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "source",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "model",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "prompt_version",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "conversation",
+        "to": "Conversation",
+        "nullable": false
+      },
+      {
+        "field": "through_message",
+        "to": "Message",
+        "nullable": true
+      },
+      {
+        "field": "created_by",
+        "to": "Staff",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "summary_source_valid"
+    ]
+  },
+  "Viewing": {
+    "app": "viewings",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "deleted_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "viewing_type",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "starts_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "ends_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "capacity",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "listing",
+        "to": "Listing",
+        "nullable": false
+      },
+      {
+        "field": "host",
+        "to": "Staff",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "viewing_ends_after_start",
+      "viewing_private_capacity_one",
+      "viewing_capacity_positive",
+      "viewing_type_valid",
+      "viewing_status_valid",
+      "viewing_no_overlap_per_listing",
+      "viewing_no_overlap_per_host"
+    ]
+  },
+  "Booking": {
+    "app": "viewings",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "idempotency_key",
+        "type": "CharField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "viewing",
+        "to": "Viewing",
+        "nullable": false
+      },
+      {
+        "field": "lead",
+        "to": "Lead",
+        "nullable": false
+      }
+    ],
+    "constraints": [
+      "booking_one_confirmed_per_lead",
+      "booking_status_valid"
+    ]
+  },
+  "ViewingRequest": {
+    "app": "viewings",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "deleted_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "viewing_type",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "lead_preference",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "round",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "staff_due_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "overdue_notified_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "reminder_sent_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "expires_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "confirmation_sent_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "booking_notified_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "conversation",
+        "to": "Conversation",
+        "nullable": false
+      },
+      {
+        "field": "lead",
+        "to": "Lead",
+        "nullable": false
+      },
+      {
+        "field": "listing",
+        "to": "Listing",
+        "nullable": false
+      },
+      {
+        "field": "viewing",
+        "to": "Viewing",
+        "nullable": true
+      },
+      {
+        "field": "booking",
+        "to": "Booking",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "viewingrequest_one_open_per_listing",
+      "viewingrequest_status_valid",
+      "viewingrequest_type_valid"
+    ]
+  },
+  "ViewingOffer": {
+    "app": "viewings",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "proposed_by",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "starts_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "ends_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "round",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "request",
+        "to": "ViewingRequest",
+        "nullable": false
+      },
+      {
+        "field": "staff",
+        "to": "Staff",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "offer_ends_after_start",
+      "offer_status_valid",
+      "offer_proposed_by_valid"
+    ]
+  },
+  "InboundEvent": {
+    "app": "ingest",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "provider",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "provider_event_id",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "payload",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "attempts",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "next_attempt_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "last_error",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "received_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "processed_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "message",
+        "to": "Message",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "inbound_event_unique",
+      "inbound_provider_valid",
+      "inbound_status_valid"
+    ]
+  },
+  "AgentRun": {
+    "app": "agent",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "trigger",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "attempt",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "model",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "prompt_version",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "prompt_modules",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "context_tokens",
+        "type": "PositiveIntegerField",
+        "pk": false
+      },
+      {
+        "name": "state_snapshot",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "input_tokens",
+        "type": "PositiveIntegerField",
+        "pk": false
+      },
+      {
+        "name": "output_tokens",
+        "type": "PositiveIntegerField",
+        "pk": false
+      },
+      {
+        "name": "cost_usd",
+        "type": "DecimalField",
+        "pk": false
+      },
+      {
+        "name": "latency_ms",
+        "type": "PositiveIntegerField",
+        "pk": false
+      },
+      {
+        "name": "outcome",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "error_code",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "error",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "intents",
+        "type": "ArrayField",
+        "pk": false
+      },
+      {
+        "name": "unresolved_intents",
+        "type": "ArrayField",
+        "pk": false
+      },
+      {
+        "name": "started_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "finished_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "instructions_used",
+        "type": "ManyToManyField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "conversation",
+        "to": "Conversation",
+        "nullable": false
+      },
+      {
+        "field": "summary",
+        "to": "ConversationSummary",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "run_trigger_valid",
+      "run_outcome_valid",
+      "run_error_code_valid",
+      "run_intents_valid",
+      "run_unresolved_valid"
+    ]
+  },
+  "ToolCall": {
+    "app": "agent",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "seq",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "tool_name",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "arguments",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "result",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "rejection_reason",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "agent_run",
+        "to": "AgentRun",
+        "nullable": false
+      }
+    ],
+    "constraints": [
+      "toolcall_status_valid",
+      "toolcall_seq_unique"
+    ]
+  },
+  "StaffChatMessage": {
+    "app": "agent",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "role",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "content",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "trace",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "is_error",
+        "type": "BooleanField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "staff",
+        "to": "Staff",
+        "nullable": false
+      },
+      {
+        "field": "reply_to",
+        "to": "StaffChatMessage",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "staffchat_role_valid"
+    ]
+  },
+  "ProposedAction": {
+    "app": "agent",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "kind",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "payload",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "summary",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "result",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      },
+      {
+        "name": "resolved_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "staff",
+        "to": "Staff",
+        "nullable": false
+      },
+      {
+        "field": "chat_message",
+        "to": "StaffChatMessage",
+        "nullable": true
+      }
+    ],
+    "constraints": [
+      "action_kind_valid",
+      "action_status_valid"
+    ]
+  },
+  "CRMSyncLog": {
+    "app": "crm",
+    "fields": [
+      {
+        "name": "id",
+        "type": "BigAutoField",
+        "pk": true
+      },
+      {
+        "name": "adapter",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "operation",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "request",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "response",
+        "type": "JSONField",
+        "pk": false
+      },
+      {
+        "name": "status",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "attempts",
+        "type": "PositiveSmallIntegerField",
+        "pk": false
+      },
+      {
+        "name": "last_error",
+        "type": "TextField",
+        "pk": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTimeField",
+        "pk": false
+      }
+    ],
+    "relations": [
+      {
+        "field": "lead",
+        "to": "Lead",
+        "nullable": false
+      }
+    ],
+    "constraints": [
+      "crm_adapter_valid",
+      "crm_status_valid"
+    ]
+  }
+}

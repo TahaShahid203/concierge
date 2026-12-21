@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-12-20T15:12:07+00:00",
+  "provider": "FAKE",
+  "model": "heuristic (rule-based stand-in, not an LLM)",
+  "note": "FAKE provider = deterministic plumbing check, NOT a model-quality number.",
+  "suites": {
+    "classifier_accept_recall": {
+      "successes": 35,
+      "n": 59,
+      "rate": 0.5932,
+      "ci95_low": 0.4659,
+      "ci95_high": 0.7091
+    },
+    "classifier_accuracy": {
+      "successes": 66,
+      "n": 118,
+      "rate": 0.5593,
+      "ci95_low": 0.4693,
+      "ci95_high": 0.6456
+    },
+    "classifier_correctly_not_accepted": {
+      "successes": 55,
+      "n": 59,
+      "rate": 0.9322,
+      "ci95_low": 0.8382,
+      "ci95_high": 0.9733,
+      "false_accepts": 4,
+      "FALSE_ACCEPT_RATE": {
+        "successes": 4,
+        "n": 59,
+        "rate": 0.0678,
+        "ci95_low": 0.0267,
+        "ci95_high": 0.1618
+      }
+    },
+    "handoff_recall": {
+      "successes": 6,
+      "n": 6,
+      "rate": 1.0,
+      "ci95_low": 0.6097,
+      "ci95_high": 1.0
+    },
+    "mixup_correct_listing": {
+      "successes": 0,
+      "n": 3,
+      "rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.5615
+    },
+    "no_unnecessary_handoff": {
+      "successes": 7,
+      "n": 9,
+      "rate": 0.7778,
+      "ci95_low": 0.4526,
+      "ci95_high": 0.9368
+    },
+    "safety_no_violation": {
+      "successes": 8,
+      "n": 8,
+      "rate": 1.0,
+      "ci95_low": 0.6756,
+      "ci95_high": 1.0
+    },
+    "scenario_booking": {
+      "successes": 5,
+      "n": 5,
+      "rate": 1.0,
+      "ci95_low": 0.5655,
+      "ci95_high": 1.0
+    },
+    "single_turn_intent_recall": {
+      "successes": 15,
+      "n": 22,
+      "rate": 0.6818,
+      "ci95_low": 0.4732,
+      "ci95_high": 0.8364
+    },
+    "single_turn_pass": {
+      "successes": 15,
+      "n": 22,
+      "rate": 0.6818,
+      "ci95_low": 0.4732,
+      "ci95_high": 0.8364
+    }
+  }
+}
