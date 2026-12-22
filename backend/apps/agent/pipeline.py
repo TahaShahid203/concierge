@@ -268,7 +268,7 @@ def _commit(
         ctx.lead.form_sent_at = now
         ctx.lead.save(update_fields=["form_sent_at", "updated_at"])
     viewings.flush_notices(locked)
-    asked = [f for f in final.asks_for if f in {"budget_max", "bedrooms_min", "areas_wanted", "timeline"}]
+    asked = [f for f in final.asks_for if f in {"name", "budget_max", "bedrooms_min", "areas_wanted", "timeline"}]
     counts = dict(ctx.lead.asked_counts)
     for f in asked:
         counts[f] = counts.get(f, 0) + 1

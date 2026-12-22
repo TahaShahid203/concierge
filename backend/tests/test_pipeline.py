@@ -278,3 +278,11 @@ def test_open_house_confirmation_shows_the_end_time_in_agency_local_time(listing
     )
     request, _ = viewings.request_viewing(conversation, lead, listing, "OPEN_HOUSE", open_house=house)
     assert "16:00-18:00" in confirmation_text(request)
+
+
+def test_an_opening_run_tells_the_model_to_write_the_first_message(conversation):
+    from apps.agent import state as state_mod
+    from apps.agent.domain.context import build_context
+
+    inp, _ = state_mod.build_input(conversation, [], timezone.now(), staff_run=True)
+    assert "write the first message" in build_context(inp).user

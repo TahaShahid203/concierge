@@ -6,6 +6,7 @@ from rest_framework.test import APIClient
 
 from apps.conversations.models import Conversation, Handoff, Message, StaffInstruction
 from apps.core.models import AuditEntry
+from apps.people.models import Lead
 from apps.viewings.models import Viewing, ViewingRequest
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -131,8 +132,8 @@ def test_overlapping_open_house_is_a_409(api, listing):
 def test_deleting_a_listing_shows_impact_cascades_and_is_audited(api, conversation, lead, listing):
     request = ViewingRequest.objects.create(conversation=conversation, lead=lead, listing=listing)
     impact = api.get(f"/api/listings/{listing.pk}/delete-impact/").json()
-    assert impact["open_requests"] == 1
-    assert api.delete(f"/api/listings/{listing.pk}/").status_code == 204
+    assert any(e["key"] == "requests" and e["count"] == 1 for e in impact["effects"])
+    assert api.delete(f"/api/listings/{listing.pk}/").status_code == 200
     request.refresh_from_db()
     assert request.status == "CANCELLED"
     assert not type(listing).objects.filter(pk=listing.pk).exists()  # hidden by the default manager
@@ -140,10 +141,12 @@ def test_deleting_a_listing_shows_impact_cascades_and_is_audited(api, conversati
     assert AuditEntry.objects.filter(model="Listing", action="DELETE").exists()
 
 
-def test_soft_deleting_a_lead_cancels_requests_and_hides_the_conversation(api, conversation, lead, listing):
+def test_deleting_a_lead_cancels_requests_but_keeps_the_chat(api, conversation, lead, listing):
     ViewingRequest.objects.create(conversation=conversation, lead=lead, listing=listing)
-    assert api.delete(f"/api/leads/{lead.pk}/").status_code == 204
-    assert Conversation.objects.count() == 0 and ViewingRequest.all_objects.get().status == "CANCELLED"
+    assert api.delete(f"/api/leads/{lead.pk}/").status_code == 200
+    conversation.refresh_from_db()
+    assert conversation.status == "CLOSED" and conversation.deleted_at is None  # the chat stays, read-only
+    assert ViewingRequest.all_objects.get().status == "CANCELLED"
 
 
 def test_forgetting_a_lead_erases_personal_data_but_keeps_the_opt_out(api, conversation, lead):
@@ -185,3 +188,116 @@ def test_settings_singleton_is_editable_and_audited(api):
 
 def test_health_reports_without_error(api):
     assert api.get("/api/health/").status_code == 200
+
+
+def test_a_listing_needs_no_ref_or_area_they_come_from_the_address(api):
+    body = {
+        "title": "Corner flat",
+        "address_line": "1 Oak St",
+        "city": "Austin",
+        "neighborhood": "Hyde Park",
+        "latitude": 30.3,
+        "longitude": -97.7,
+        "property_type": "APARTMENT",
+        "bedrooms": 2,
+        "bathrooms": 1,
+        "price": 30000000,
+    }
+    first = api.post("/api/listings/", body, format="json")
+    assert first.status_code == 201, first.content
+    assert first.json()["area_name"] == "Hyde Park" and first.json()["ref"].startswith("ML-")
+    second = api.post("/api/listings/", {**body, "neighborhood": ""}, format="json").json()
+    assert second["area_name"] == "Austin" and second["ref"] != first.json()["ref"]
+
+
+def test_geocode_proxies_photon_and_reports_an_outage(api, monkeypatch):
+    from apps.catalog import geocode
+
+    feature = {
+        "geometry": {"coordinates": [-97.74, 30.27]},
+        "properties": {
+            "countrycode": "US",
+            "housenumber": "9",
+            "street": "Elm Street",
+            "city": "Austin",
+            "state": "Texas",
+            "postcode": "78701",
+            "district": "Hyde Park",
+        },
+    }
+    abroad = {"geometry": {"coordinates": [2.3, 48.8]}, "properties": {"countrycode": "FR", "name": "Rue X"}}
+    monkeypatch.setattr(geocode, "_get", lambda path, params: [feature, abroad, feature])
+    hits = api.get("/api/geocode/?q=9 Elm").json()
+    assert len(hits) == 1  # the French result and the duplicate are dropped
+    assert (
+        hits[0]["address_line"] == "9 Elm Street"
+        and hits[0]["second_line"] == "Austin, TX 78701"
+        and hits[0]["neighborhood"] == "Hyde Park"
+    )
+    assert hits[0]["latitude"] == 30.27 and hits[0]["has_number"] is True
+    assert api.get("/api/geocode/?lat=30.27&lng=-97.74").json()[0]["city"] == "Austin"
+    assert api.get("/api/geocode/").status_code == 400
+
+    def down(path, params):
+        raise geocode.GeocodeError("down")
+
+    monkeypatch.setattr(geocode, "_get", down)
+    assert api.get("/api/geocode/?q=x").status_code == 503
+
+
+def test_starting_a_chat_with_a_new_number_makes_a_lead_and_the_assistant_opens(api, monkeypatch):
+    from apps.agent import tasks
+
+    calls = []
+    monkeypatch.setattr(tasks.run_turn, "delay", lambda *a: calls.append(a))
+    response = api.post("/api/conversations/start/", {"phone": "+1 415 555 0188", "name": "Mia"}, format="json")
+    assert response.status_code == 201
+    lead = Lead.objects.get(phone_number="+14155550188")
+    conversation = Conversation.objects.get(lead=lead)
+    assert lead.name == "Mia" and calls == [(conversation.pk, "STAFF_INSTRUCTION")]
+    assert conversation.instructions.filter(status="ACTIVE").count() == 1 and conversation.status == "BOT_ACTIVE"
+
+
+def test_starting_a_chat_with_your_own_opening_sends_it_as_the_team_and_keeps_the_bot_in_charge(api):
+    response = api.post(
+        "/api/conversations/start/", {"phone": "+14155550189", "message": "Hi Leo, saw your enquiry."}, format="json"
+    )
+    conversation = Conversation.objects.get(pk=response.json()["conversation_id"])
+    assert conversation.status == "BOT_ACTIVE"
+    assert (
+        conversation.messages.get().body == "Hi Leo, saw your enquiry."
+        and conversation.messages.get().sender == "STAFF"
+    )
+    assert api.post("/api/conversations/start/", {"phone": "not a number"}, format="json").status_code == 400
+
+
+def test_viewings_can_be_filtered_to_one_listing(api, listing):
+    from apps.viewings.models import Viewing
+
+    start = timezone.now() + dt.timedelta(days=2)
+    Viewing.objects.create(
+        listing=listing, viewing_type="OPEN_HOUSE", starts_at=start, ends_at=start + dt.timedelta(hours=1), capacity=5
+    )
+    assert len(api.get(f"/api/viewings/?upcoming=1&listing={listing.pk}").json()["results"]) == 1
+    assert api.get("/api/viewings/?upcoming=1&listing=999999").json()["results"] == []
+
+
+def test_geocode_falls_back_to_the_street_when_the_house_number_is_unknown(api, monkeypatch):
+    from apps.catalog import geocode
+
+    street = {
+        "geometry": {"coordinates": [-115.1, 36.0]},
+        "properties": {"countrycode": "US", "name": "Palmbrook Lane", "city": "Henderson", "state": "Nevada"},
+    }
+    asked = []
+
+    def fake(path, params):
+        asked.append(params["q"])
+        return [street] if params["q"] == "palmbrook" else []
+
+    monkeypatch.setattr(geocode, "_get", fake)
+    hit = api.get("/api/geocode/?q=7807 palmbrook").json()[0]
+    assert asked == ["7807 palmbrook", "palmbrook"]
+    assert (
+        hit["address_line"] == "Palmbrook Lane" and hit["has_number"] is False and hit["second_line"] == "Henderson, NV"
+    )
