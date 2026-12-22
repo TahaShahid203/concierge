@@ -17,6 +17,10 @@ What this project is, and what it is not.
 - A webhook arriving while Postgres is down can be lost unless the sender retries.
 - The staff assistant can quote old chat history and does not yet see which of its proposals were already approved.
 - For-sale listings only, and one currency. Rentals are out of scope.
+- Address suggestions use the free Photon service on OpenStreetMap data (US only, fair-use limits). Many US house numbers are missing, so the pin may land on the street. Fine for a demo; use a paid geocoder for volume.
+- Messaging a lead first is not gated by WhatsApp's 24-hour rule or template approval, because delivery is simulated.
+- Teammates have no invite email, password reset or roles.
+- Removals notify through plain system messages. Changing a listing to sold or under offer does not notify anyone, and there is no restore button. See [Removing things](../concepts/removal.md).
 
 ## Testing
 

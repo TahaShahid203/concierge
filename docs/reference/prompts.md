@@ -13,7 +13,7 @@ Prompts are versioned files in `backend/apps/agent/prompts/`, composed per turn 
 | `handoff` | 1 | How and why to hand a conversation to a human. | `053a2eca9b` |
 | `multi_listing` | 1 | Using shortlist handles (L1, L2) correctly. | `be571a5d9f` |
 | `offer_handling` | 1 | Responding to staff-offered viewing times. | `4e3faaa995` |
-| `qualification` | 1 | Gathering budget, bedrooms, areas and timeline. | `6f94302b39` |
+| `qualification` | 2 | Gathering budget, bedrooms, areas and timeline. | `d8a9d58407` |
 | `staff_actions` | 1 | Scheduling tools, only while a staff instruction is active. | `9341177b34` |
 | `staff_assistant` | 1 | The staff-facing assistant. | `dddb52d2af` |
 | `summarizer` | 1 | Rolling conversation summaries. | `d6b7286c77` |

@@ -17,6 +17,7 @@ export default function Inbox({ compact = false, onSelectPhone }: { compact?: bo
   const list = useQuery({ queryKey: ["conversations", queue, q], queryFn: () => api<Page<ConversationRow>>(`/conversations/?queue=${queue}&q=${encodeURIComponent(q)}`) });
   const health = useQuery({ queryKey: ["health"], queryFn: () => api<{ needs_you: number }>("/health/") });
   const rows = list.data?.results ?? [];
+  const [starting, setStarting] = useState(false);
   useEffect(() => { if (selected === null && rows.length) setSelected(rows[0].id); }, [rows, selected]);
   useEffect(() => { const row = rows.find((r) => r.id === selected); if (row && onSelectPhone) onSelectPhone(row.lead_phone); }, [selected, rows, onSelectPhone]);
   // With nothing waiting on you, show everything instead of an empty inbox.
@@ -26,7 +27,8 @@ export default function Inbox({ compact = false, onSelectPhone }: { compact?: bo
     <div className="flex h-full min-h-0">
       <aside className={cx("flex shrink-0 flex-col border-r border-line bg-paper", compact ? "w-64" : "w-[340px]")}>
         <div className="space-y-3 p-4 pb-3">
-          <h1 className="text-lg font-semibold">Inbox</h1>
+          <div className="flex items-center justify-between"><h1 className="text-lg font-semibold">Inbox</h1>
+            {!compact && <Button small variant="primary" onClick={() => setStarting(true)}><Icon name="send" className="h-4 w-4" />New chat</Button>}</div>
           <Segmented<Queue> label="Queue" value={queue} onChange={(v) => { setQueue(v); setSelected(null); }}
             options={[{ value: "needs_you", label: <>Needs you{health.data?.needs_you ? <b className="ml-1 text-acc">{health.data.needs_you}</b> : null}</> }, { value: "all", label: "All" }, { value: "closed", label: "Closed" }]} />
           <div className="relative"><Icon name="search" className="absolute left-2.5 top-2.5 text-ink3" /><Input className="pl-9" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search conversations" /></div>
@@ -36,6 +38,7 @@ export default function Inbox({ compact = false, onSelectPhone }: { compact?: bo
           {!rows.length && <li><Empty title={queue === "needs_you" ? "Nothing needs you" : "No conversations"} hint="New messages appear here live." /></li>}
         </ul>
       </aside>
+      {starting && <NewChat onClose={() => setStarting(false)} onStarted={(id) => { setQueue("all"); setQ(""); setSelected(id); setStarting(false); }} />}
       {selected ? <Conversation id={selected} compact={compact} /> : <div className="flex flex-1 items-center justify-center"><Empty title="Select a conversation" /></div>}
     </div>
   );
@@ -222,6 +225,7 @@ function Composer({ detail, onSend, onNote, error }: { detail: ConversationDetai
   const [grant, setGrant] = useState<number[]>([]);
   const listings = useQuery({ queryKey: ["listing-ids"], queryFn: () => api<Page<{ id: number; ref: string; title: string }>>("/listings/"), enabled: grantOpen });
   const note = mode === "note";
+  if (detail.lead_deleted) return <div className="border-t border-line bg-paper px-5 py-4 text-center text-[13px] text-ink3">This lead was deleted, so the chat is read-only. Everything said here is kept.</div>;
   const send = () => {
     if (!text.trim()) return;
     if (note) onNote({ text, respond_now: respondNow, grant_secret_for: grant }); else onSend({ text });
@@ -326,6 +330,36 @@ export function OfferForm({ request, onClose }: { request: ViewingRequest; onClo
       ))}
       {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
       <div className="mt-4 flex justify-end gap-2"><Button variant="quiet" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!valid.length || send.isPending} onClick={() => send.mutate()}>Send to the lead</Button></div>
+    </Modal>
+  );
+}
+
+/** Message a number first. A new number becomes a lead; the assistant carries on when they reply. */
+function NewChat({ onClose, onStarted }: { onClose: () => void; onStarted: (conversationId: number) => void }) {
+  const queryClient = useQueryClient();
+  const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
+  const [who, setWho] = useState<"assistant" | "me">("assistant");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const start = useMutation({
+    mutationFn: () => api<{ conversation_id: number }>("/conversations/start/", { method: "POST", body: { phone, name, message: who === "me" ? message : "" } }),
+    onSuccess: (r) => { void queryClient.invalidateQueries(); onStarted(r.conversation_id); },
+    onError: (e) => { const b = (e as { body?: unknown }).body; setError(Array.isArray(b) ? String(b[0]) : typeof b === "object" && b ? Object.values(b).flat().join(" ") : (e as Error).message); },
+  });
+  const ready = phone.replace(/\D/g, "").length >= 8 && (who === "assistant" || message.trim());
+  return (
+    <Modal title="New chat" onClose={onClose}>
+      <label className="mb-3 block"><span className="mb-1 block text-[13px] font-medium text-ink2">Phone number *</span>
+        <Input autoFocus value={phone} placeholder="+1 415 555 0123" onChange={(e) => setPhone(e.target.value)} /></label>
+      <label className="mb-4 block"><span className="mb-1 block text-[13px] font-medium text-ink2">Name</span>
+        <Input value={name} placeholder="Optional" onChange={(e) => setName(e.target.value)} /></label>
+      <div className="mb-3"><Segmented<"assistant" | "me"> label="Who writes the first message" value={who} onChange={setWho} options={[{ value: "assistant", label: "Assistant opens" }, { value: "me", label: "I write it" }]} /></div>
+      {who === "me" ? <Textarea rows={4} placeholder="Hi, this is Maple & Co. How can we help?" value={message} onChange={(e) => setMessage(e.target.value)} aria-label="First message" />
+        : <p className="text-[13px] text-ink3">The assistant introduces itself and asks what they are looking for. The number is saved as a lead.</p>}
+      <p className="mt-3 text-xs text-ink3">The assistant takes over when they reply. On real WhatsApp, a first message to someone who has not written in the last 24 hours must be an approved template.</p>
+      {error && <p role="alert" className="mt-2 text-[13px] text-bad">{error}</p>}
+      <div className="mt-4 flex justify-end gap-2"><Button variant="quiet" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!ready || start.isPending} onClick={() => start.mutate()}>{start.isPending ? "Starting…" : "Start chat"}</Button></div>
     </Modal>
   );
 }

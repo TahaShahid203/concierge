@@ -327,6 +327,16 @@
         "pk": false
       },
       {
+        "name": "source",
+        "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "reason",
+        "type": "CharField",
+        "pk": false
+      },
+      {
         "name": "created_at",
         "type": "DateTimeField",
         "pk": false
@@ -341,6 +351,11 @@
       {
         "field": "message",
         "to": "Message",
+        "nullable": true
+      },
+      {
+        "field": "recorded_by",
+        "to": "Staff",
         "nullable": true
       }
     ],
@@ -428,6 +443,16 @@
       {
         "name": "city",
         "type": "CharField",
+        "pk": false
+      },
+      {
+        "name": "latitude",
+        "type": "FloatField",
+        "pk": false
+      },
+      {
+        "name": "longitude",
+        "type": "FloatField",
         "pk": false
       },
       {

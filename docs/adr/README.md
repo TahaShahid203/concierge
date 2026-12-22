@@ -14,3 +14,6 @@
 - [0012 Sending is at-least-once](0012-at-least-once-sending.md)
 - [0013 The staff assistant proposes; the human approves](0013-staff-assistant-proposes-humans-approve.md)
 - [0014 A staff instruction can authorise the agent to schedule](0014-instructions-authorise-scheduling.md)
+- [0015 Areas come from the address](0015-areas-come-from-the-address.md)
+- [0016 Create and edit forms are full pages](0016-forms-are-pages.md)
+- [0017 Removals keep every chat, cancel what they held, and tell the people affected](0017-removals-keep-chats-and-tell-people.md)

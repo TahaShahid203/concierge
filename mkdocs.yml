@@ -57,6 +57,9 @@ nav:
   - Guides:
       - Use a real model: guides/real-model.md
       - Reset the demo: guides/reset-demo.md
+      - Add listings and knowledge: guides/listings-and-knowledge.md
+      - Start a chat and capture leads: guides/start-a-chat.md
+      - Add your team: guides/team.md
       - Steer the agent with instructions: guides/staff-instructions.md
       - Use the staff assistant: guides/staff-assistant.md
       - Run the quality gates: guides/quality-gates.md
@@ -67,6 +70,7 @@ nav:
       - The agent harness: concepts/agent-harness.md
       - Booking and consent: concepts/booking.md
       - Staff control: concepts/staff-control.md
+      - Removing things: concepts/removal.md
       - Reliability: concepts/reliability.md
   - Reference:
       - Agent tools: reference/tools.md
@@ -91,5 +95,8 @@ nav:
       - "0012. Sending is at-least-once": adr/0012-at-least-once-sending.md
       - "0013 The staff assistant proposes; the human approves": adr/0013-staff-assistant-proposes-humans-approve.md
       - "0014 A staff instruction can authorise the lead-facing agent to schedule": adr/0014-instructions-authorise-scheduling.md
+      - "0015 Areas come from the address, not from a list staff maintain": adr/0015-areas-come-from-the-address.md
+      - "0016 Create and edit forms are full pages": adr/0016-forms-are-pages.md
+      - "0017 Removals keep chats and tell people": adr/0017-removals-keep-chats-and-tell-people.md
   - Project:
       - Honest limits: project/limits.md

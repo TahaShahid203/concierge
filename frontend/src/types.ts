@@ -4,7 +4,7 @@ export interface Handoff {
   human_must_do: string; context: Record<string, unknown>; due_at: string | null; overdue: boolean; resolution_note: string; resolved_at: string | null;
 }
 export interface ConversationRow {
-  id: number; lead: number; lead_name: string; lead_phone: string; qualification: string; status: string;
+  id: number; lead: number; lead_name: string; lead_phone: string; qualification: string; lead_deleted?: boolean; status: string;
   assigned_to: number | null; assigned_to_name: string; unread_count: number; message_count: number;
   last_message_at: string | null; last_message_preview: string; handoff: Handoff | null; needs_input: number;
 }

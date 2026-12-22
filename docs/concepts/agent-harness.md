@@ -50,3 +50,10 @@ Model providers sit behind one interface (OpenRouter, Anthropic, and a scripted 
 
 - [Make it fail: the quality gates](../guides/quality-gates.md)
 - [Reliability](reliability.md)
+
+
+## Learning about a new lead
+
+Qualification is a short list of missing fields, built by code (`people/domain/qualification.py`): name first when it is unknown, then budget, bedrooms, area and timeline. The prompt gets that list in order and may ask only for the first one, once per reply. Code limits how often each field is asked, records declines, and computes the qualification status from what was saved. See [Start a chat and capture leads](../guides/start-a-chat.md).
+
+An outbound opening works the same way as a staff instruction: staff (or **New chat**) adds an instruction and runs a turn with no inbound message, and a dedicated line in the prompt tells the model to write the first message.

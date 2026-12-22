@@ -45,6 +45,7 @@ All endpoints require a staff session unless noted. Writes go through the servic
 | Method | Path | Notes |
 |---|---|---|
 | `GET` | `/api/conversations/` |  |
+| `POST` | `/api/conversations/start/` | Message a new or existing number first. A new number becomes a lead; the assistant takes it from there. |
 | `GET` | `/api/conversations/{id}/` |  |
 | `POST` | `/api/conversations/{id}/close/` |  |
 | `POST` | `/api/conversations/{id}/hand_back/` |  |
@@ -82,6 +83,12 @@ All endpoints require a staff session unless noted. Writes go through the servic
 |---|---|---|
 | `GET` | `/api/forms/qualification/` |  |
 
+## geocode
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/api/geocode/` | ?q=address text, or ?lat=&lng= for a dropped pin. Used by the listing form's map. |
+
 ## handoffs
 
 | Method | Path | Notes |
@@ -106,6 +113,7 @@ All endpoints require a staff session unless noted. Writes go through the servic
 | `PATCH` | `/api/leads/{id}/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
 | `PUT` | `/api/leads/{id}/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
 | `GET` | `/api/leads/{id}/delete-impact/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
+| `POST` | `/api/leads/{id}/do-not-message/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
 | `POST` | `/api/leads/{id}/forget/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
 
 ## listings
@@ -159,6 +167,7 @@ All endpoints require a staff session unless noted. Writes go through the servic
 | `GET` | `/api/staff/{id}/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
 | `PATCH` | `/api/staff/{id}/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
 | `PUT` | `/api/staff/{id}/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
+| `GET` | `/api/staff/{id}/delete-impact/` | Every UI create/update/delete is audited. Deletes go through service functions (soft delete + cascade). |
 
 ## viewing-requests
 
@@ -180,3 +189,4 @@ All endpoints require a staff session unless noted. Writes go through the servic
 | `GET` | `/api/viewings/{id}/` | Open houses are created here. Private viewings are created by the negotiation, not by hand. |
 | `PATCH` | `/api/viewings/{id}/` | Open houses are created here. Private viewings are created by the negotiation, not by hand. |
 | `PUT` | `/api/viewings/{id}/` | Open houses are created here. Private viewings are created by the negotiation, not by hand. |
+| `GET` | `/api/viewings/{id}/delete-impact/` | Open houses are created here. Private viewings are created by the negotiation, not by hand. |

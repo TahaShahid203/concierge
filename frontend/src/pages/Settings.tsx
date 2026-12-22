@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { api, time } from "../api";
 import { Button, Field, Input, Textarea } from "../components/ui";
+import { forgetDeleteChoices } from "../components/DeleteDialog";
 
 interface Settings { agency_name: string; tone: string; timezone: string; business_hours: Record<string, string[]>; handoff_due_minutes: number; viewing_staff_due_minutes: number; updated_at: string }
 
@@ -32,6 +33,11 @@ export default function Settings() {
           <Field label="Offer viewing times within (min)"><Input type="number" value={form.viewing_staff_due_minutes} onChange={(e) => setForm({ ...form, viewing_staff_due_minutes: Number(e.target.value) })} /></Field>
         </div>
         <div className="flex items-center gap-3"><Button variant="primary" onClick={() => save.mutate()}>Save</Button><span className="text-[13px] text-ink3">{msg || `Last changed ${time(form.updated_at)}`}</span></div>
+        <div className="mt-8 border-t border-line pt-4">
+          <h2 className="mb-1 text-[13px] font-semibold text-ink2">This browser</h2>
+          <p className="mb-2 text-xs text-ink3">If you ticked &ldquo;Don&rsquo;t ask me again&rdquo; on a delete, this brings the confirmation back.</p>
+          <Button small onClick={() => { forgetDeleteChoices(); setMsg("Delete confirmations are back on."); }}>Ask before deleting again</Button>
+        </div>
       </div>
     </div>
   );

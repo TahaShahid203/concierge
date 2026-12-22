@@ -35,14 +35,29 @@ export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>
 export const Textarea = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={cx(field, "py-2", className)} />;
 export const Select = ({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(field, "h-9", className)} />;
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
     <label className="mb-4 block">
       <span className="mb-1 block text-[13px] font-medium text-ink2">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-ink3">{hint}</span>}
+      {error ? <span role="alert" className="mt-1 block text-xs text-bad">{error}</span> : hint && <span className="mt-1 block text-xs text-ink3">{hint}</span>}
     </label>
   );
+}
+
+/** A checkbox with its label on the same line, so the box and its words stay aligned. */
+export function CheckField({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="mb-4 flex cursor-pointer items-start gap-2.5">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--acc)]" />
+      <span><span className="block text-[13px] font-medium text-ink2">{label}</span>{hint && <span className="block text-xs text-ink3">{hint}</span>}</span>
+    </label>
+  );
+}
+
+/** A titled group of fields inside a form. */
+export function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return <fieldset className="mb-6 border-0 p-0"><legend className="mb-3 w-full border-b border-line pb-1.5 text-xs font-semibold uppercase tracking-wide text-ink3">{title}</legend>{children}</fieldset>;
 }
 
 /** Segmented control: the selected option is the accent. */
@@ -121,7 +136,7 @@ const paths: Record<string, string> = {
   map: "M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z", staff: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0", gear: "M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 00-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 002 1.2l.4 2.6h4l.4-2.6a7 7 0 002-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z",
   pulse: "M3 12h4l2-6 4 12 2-6h6", list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01", search: "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-4.3-4.3", x: "M6 6l12 12M18 6L6 18",
   send: "M4 12l16-8-6 16-3-7z", more: "M5 12h.01M12 12h.01M19 12h.01", panel: "M4 5h16v14H4zM15 5v14", phone: "M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2",
-  check: "M5 12l5 5 9-10", chevron: "M9 6l6 6-6 6", spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
+  trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", check: "M5 12l5 5 9-10", chevron: "M9 6l6 6-6 6", spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
 };
 export function Icon({ name, className }: { name: keyof typeof paths | string; className?: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={cx("h-[18px] w-[18px] shrink-0", className)}><path d={paths[name] ?? ""} /></svg>;

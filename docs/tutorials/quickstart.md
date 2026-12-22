@@ -26,7 +26,7 @@ You will see four demo conversations. **Dana Whitfield** is waiting for viewing 
 
 ## 3. Open the demo view
 
-Go to <http://localhost:5173/demo>. It shows a lead's simulated phone beside the staff inbox, so you can play both sides.
+Go to <http://localhost:5173/demo>. It shows a lead's simulated phone beside the staff inbox, so you can play both sides. Use **New number** to text as someone new: the number becomes a lead and its details fill in as you chat. To message a number first, use **New chat** in the inbox ([guide](../guides/start-a-chat.md)).
 
 ## 4. Be a lead
 

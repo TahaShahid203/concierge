@@ -13,11 +13,11 @@ import { Records } from "./pages/Records";
 import { Resources } from "./pages/Resources";
 import Settings from "./pages/Settings";
 import Simulator from "./pages/Simulator";
-import Viewings from "./pages/Viewings";
+import Viewings, { NewOpenHouse } from "./pages/Viewings";
 import type { Staff } from "./types";
 
 const MAIN = [["/", "Inbox", "inbox"], ["/assistant", "Assistant", "spark"], ["/viewings", "Viewings", "calendar"], ["/listings", "Listings", "home"]] as const;
-const MANAGE = [["/leads", "Leads", "users"], ["/documents", "Knowledge", "doc"], ["/areas", "Areas", "map"], ["/staff", "Team", "staff"], ["/settings", "Settings", "gear"]] as const;
+const MANAGE = [["/leads", "Leads", "users"], ["/documents", "Knowledge", "doc"], ["/staff", "Team", "staff"], ["/settings", "Settings", "gear"]] as const;
 const SYSTEM = [["/health", "Health", "pulse"], ["/records", "Records", "list"]] as const;
 
 function NavItem({ to, label, icon, badge }: { to: string; label: string; icon: string; badge?: number }) {
@@ -64,11 +64,13 @@ function Shell({ me }: { me: Staff }) {
             <Route path="/" element={<Inbox />} />
             <Route path="/assistant" element={<Assistant me={me} />} />
             <Route path="/viewings" element={<Viewings />} />
+            <Route path="/viewings/new" element={<NewOpenHouse />} />
             <Route path="/health" element={<Health />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/records" element={<Records />} />
             <Route path="/demo" element={<Demo />} />
             <Route path="/:resource" element={<Resources />} />
+            <Route path="/:resource/:id" element={<Resources />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </main>

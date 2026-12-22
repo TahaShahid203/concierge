@@ -100,9 +100,11 @@ App: `people`
 | `phone_number` | CharField |
 | `event_type` | CharField |
 | `keyword` | CharField |
+| `source` | CharField |
+| `reason` | CharField |
 | `created_at` | DateTimeField |
 
-Relations: `lead` → **Lead**, `message` → **Message**
+Relations: `lead` → **Lead**, `message` → **Message**, `recorded_by` → **Staff**
 
 ## Area
 
@@ -131,6 +133,8 @@ App: `catalog`
 | `title` | CharField |
 | `address_line` | CharField |
 | `city` | CharField |
+| `latitude` | FloatField |
+| `longitude` | FloatField |
 | `property_type` | CharField |
 | `bedrooms` | PositiveSmallIntegerField |
 | `bathrooms` | PositiveSmallIntegerField |
