@@ -565,15 +565,3 @@ def agenda(days: int = 30) -> list[Viewing]:
         .annotate(booked=Count("bookings", filter=Q(bookings__status="CONFIRMED")))
         .order_by("starts_at")
     )
-
-
-@transaction.atomic
-def cancel_viewing_block(viewing: Viewing, staff: Any = None) -> int:
-    """Staff cancels a scheduled viewing/open house: bookings are cancelled; leads are NOT auto-messaged."""
-    count = Booking.objects.filter(viewing=viewing, status=BookingStatus.CONFIRMED).update(
-        status=BookingStatus.CANCELLED
-    )
-    Viewing.objects.filter(pk=viewing.pk).update(status=ViewingStatus.CANCELLED)
-    write_audit(staff, "UPDATE", "Viewing", viewing.pk, {"cancelled_bookings": count})
-    publish("viewing_request.updated", {"viewing_id": viewing.pk})
-    return count

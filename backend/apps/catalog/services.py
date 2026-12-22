@@ -217,22 +217,17 @@ def cheapest_available_price() -> int | None:
     return price
 
 
-@transaction.atomic
-def soft_delete_listing(listing: Listing, staff: Any = None) -> dict[str, int]:
-    """Hide a listing and clean up everything that depends on it. Returns what changed."""
-    from apps.viewings import services as viewing_services
+def soft_delete_listing(listing: Listing, staff: Any = None, *, notify: bool = True) -> dict[str, Any]:
+    """Hide a listing, cancel what depends on it and tell the people affected. See `apps.core.removal`."""
+    from apps.core import removal
 
-    Chunk.objects.filter(listing=listing).delete()
-    cancelled = viewing_services.cancel_for_listing(listing)
-    listing.mark_deleted()
-    write_audit(staff, "DELETE", "Listing", listing.pk, {"ref": listing.ref, **cancelled})
-    return cancelled
+    return removal.remove_listing(listing, staff, notify=notify)
 
 
-def listing_delete_impact(listing: Listing) -> dict[str, int]:
-    from apps.viewings import services as viewing_services
+def listing_delete_impact(listing: Listing) -> dict[str, Any]:
+    from apps.core import removal
 
-    return viewing_services.impact_for_listing(listing)
+    return removal.plan_listing(listing).payload()
 
 
 @transaction.atomic
@@ -246,6 +241,16 @@ def upsert_area(name: str, slug: str | None = None) -> Area:
     slug = slug or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     area: Area = Area.objects.get_or_create(slug=slug, defaults={"name": name})[0]
     return area
+
+
+def next_listing_ref() -> str:
+    """The next free human code, ML-0001 upward (soft-deleted listings keep their number)."""
+    used = [
+        int(m.group(1))
+        for ref in Listing.all_objects.values_list("ref", flat=True)
+        if (m := re.fullmatch(r"ML-(\d+)", ref))
+    ]
+    return f"ML-{max(used, default=0) + 1:04d}"
 
 
 def now() -> Any:

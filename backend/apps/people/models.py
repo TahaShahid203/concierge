@@ -109,6 +109,11 @@ class ConsentEvent(AppendOnlyModel):
     event_type = enum_field(ConsentEventType)
     keyword = models.CharField(max_length=40, blank=True)
     message = models.ForeignKey("conversations.Message", null=True, on_delete=models.SET_NULL, related_name="+")
+    source = models.CharField(
+        max_length=10, default="LEAD", help_text="LEAD: they texted a keyword. STAFF: a teammate recorded it."
+    )
+    recorded_by = models.ForeignKey("people.Staff", null=True, on_delete=models.SET_NULL, related_name="+")
+    reason = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
