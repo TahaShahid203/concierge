@@ -47,7 +47,7 @@ function Shell({ me }: { me: Staff }) {
     <LiveProvider>
       <div className="flex h-full">
         <nav aria-label="Main" className="flex w-56 shrink-0 flex-col border-r border-line bg-paper px-3 py-4">
-          <div className="mb-5 flex items-center gap-2 px-3"><span className="h-5 w-5 rounded bg-acc" /><strong className="text-[15px]">Concierge</strong></div>
+          <div className="mb-5 flex items-center gap-2 px-3"><span className="h-5 w-5 rounded bg-acc" /><strong className="text-[15px]">Hearth</strong></div>
           <div className="space-y-0.5">{MAIN.map(([to, label, icon]) => <NavItem key={to} to={to} label={label} icon={icon} badge={to === "/" ? health.data?.needs_you : undefined} />)}</div>
           <p className="mb-1 mt-6 px-3 text-[11px] font-semibold uppercase tracking-wide text-ink3">Manage</p>
           <div className="space-y-0.5">{MANAGE.map(([to, label, icon]) => <NavItem key={to} to={to} label={label} icon={icon} />)}</div>

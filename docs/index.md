@@ -1,15 +1,15 @@
 ---
-title: Concierge documentation
+title: Hearth documentation
 hide:
   - navigation
   - toc
 ---
 
-# Concierge
+# Hearth
 
 **An AI assistant that answers a real-estate agency's WhatsApp leads, arranges viewings through the human team, and knows when to step aside.**
 
-Concierge is a portfolio project on **simulated data**: a fictional agency ("Maple & Co"), fake listings, and a built-in WhatsApp simulator. It is built to show how to make an AI agent *trustworthy*: it can search listings and answer questions, but it cannot invent facts, cannot book on its own, and hands over to a person with a specific reason.
+Hearth is a portfolio project on **simulated data**: a fictional agency ("Maple & Co"), fake listings, and a built-in WhatsApp simulator. It is built to show how to make an AI agent *trustworthy*: it can search listings and answer questions, but it cannot invent facts, cannot book on its own, and hands over to a person with a specific reason.
 
 ![The staff inbox](img/inbox.png)
 

@@ -1,6 +1,6 @@
 # Quickstart
 
-**Goal:** run Concierge locally and follow one lead from a first message to a confirmed booking. About 10 minutes.
+**Goal:** run Hearth locally and follow one lead from a first message to a confirmed booking. About 10 minutes.
 
 ## Before you start
 

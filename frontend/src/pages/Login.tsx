@@ -22,7 +22,7 @@ export default function Login() {
   return (
     <div className="flex min-h-full items-center justify-center p-4">
       <form onSubmit={submit} className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-2"><span className="h-6 w-6 rounded bg-acc" /><h1 className="text-xl font-semibold">Concierge</h1></div>
+        <div className="mb-6 flex items-center gap-2"><span className="h-6 w-6 rounded bg-acc" /><h1 className="text-xl font-semibold">Hearth</h1></div>
         <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus autoComplete="username" /></Field>
         <Field label="Password"><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></Field>
         {error && <p role="alert" className="mb-3 text-[13px] text-bad">{error}</p>}

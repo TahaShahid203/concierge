@@ -40,7 +40,7 @@ class OpenRouterClient:
                 URL,
                 json=body,
                 timeout=request.timeout,
-                headers={"Authorization": f"Bearer {self._key}", "X-Title": "Concierge"},
+                headers={"Authorization": f"Bearer {self._key}", "X-Title": "Hearth"},
             )
         except httpx.TimeoutException as exc:
             raise LLMError(ErrorCode.PROVIDER_TIMEOUT, str(exc)) from exc

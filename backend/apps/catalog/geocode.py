@@ -13,7 +13,7 @@ import httpx
 from django.core.cache import cache
 
 BASE = "https://photon.komoot.io"
-HEADERS = {"User-Agent": "ConciergeDemo/1.0 (portfolio project)"}
+HEADERS = {"User-Agent": "HearthDemo/1.0 (portfolio project)"}
 TTL = 60 * 60 * 24
 US_BOX = "-125.0,24.0,-66.0,49.6"  # lon/lat box that nudges results towards the contiguous US
 STATES = {

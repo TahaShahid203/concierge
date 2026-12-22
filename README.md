@@ -1,4 +1,4 @@
-# Concierge
+# Hearth
 
 An AI assistant that answers a real-estate agency's **WhatsApp** leads, arranges viewings **through the human team**, and knows when to hand off. A portfolio project on **simulated data**: a fictional agency ("Maple & Co"), fake listings, a built-in WhatsApp simulator.
 

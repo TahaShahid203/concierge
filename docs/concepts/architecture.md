@@ -1,6 +1,6 @@
 # Architecture
 
-Concierge is a Django backend with Celery workers, a React staff UI, and Postgres as the source of truth.
+Hearth is a Django backend with Celery workers, a React staff UI, and Postgres as the source of truth.
 
 ![How a message travels through the system](../img/flow.svg)
 
