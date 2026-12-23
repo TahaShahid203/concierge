@@ -203,7 +203,9 @@ class UpdateLeadArgs(BaseModel):
     bedrooms_min: int | None = None
     areas: list[str] | None = Field(default=None, description="Area slugs")
     timeline: Literal["ASAP", "ONE_TO_THREE_MONTHS", "THREE_TO_SIX_MONTHS", "BROWSING"] | None = None
-    declined: list[Literal["budget_max", "bedrooms_min", "areas_wanted", "timeline"]] = Field(default_factory=list)
+    declined: list[Literal["name", "budget_max", "bedrooms_min", "areas_wanted", "timeline"]] = Field(
+        default_factory=list
+    )
 
 
 class UpdateLead(Tool):

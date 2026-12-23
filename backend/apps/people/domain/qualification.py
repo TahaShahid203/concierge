@@ -35,9 +35,12 @@ def known_fields(facts: LeadFacts) -> list[str]:
 
 
 def missing_fields(facts: LeadFacts) -> list[str]:
-    """Priority fields still unknown and not declined, in asking order."""
+    """Fields still unknown and not declined, in asking order (name first, then the qualifying fields)."""
     known = set(known_fields(facts))
-    return [f for f in PRIORITY_FIELDS if f not in known and f not in facts.declined]
+    missing = [f for f in PRIORITY_FIELDS if f not in known and f not in facts.declined]
+    if not facts.name and "name" not in facts.declined:
+        missing.insert(0, "name")  # a lead who wrote in cold: learn who they are first
+    return missing
 
 
 def compute_qualification(facts: LeadFacts, cheapest_listing_price: int | None) -> tuple[Qualification, str]:

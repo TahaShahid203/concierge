@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from apps.agent.models import AgentRun, ProposedAction, StaffChatMessage, ToolCall
 from apps.catalog.models import Area, Document, Listing
+from apps.catalog.services import next_listing_ref, upsert_area
 from apps.conversations.models import (
     Conversation,
     ConversationListing,
@@ -58,6 +59,21 @@ class AreaSerializer(serializers.ModelSerializer):
 
 class ListingSerializer(serializers.ModelSerializer):
     area_name = serializers.CharField(source="area.name", read_only=True)
+    neighborhood = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    area = serializers.PrimaryKeyRelatedField(queryset=Area.objects.all(), required=False)
+    ref = serializers.CharField(max_length=20, required=False)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        """Areas are derived from the address, never typed: the map's neighbourhood, else the city."""
+        neighborhood = (attrs.pop("neighborhood", "") or "").strip()
+        if "area" not in attrs and (self.instance is None or neighborhood):
+            name = neighborhood or attrs.get("city") or (self.instance.city if self.instance else "")
+            if not name:
+                raise serializers.ValidationError({"city": "Pick an address on the map or enter a city."})
+            attrs["area"] = upsert_area(name)
+        if "ref" not in attrs and self.instance is None:
+            attrs["ref"] = next_listing_ref()
+        return attrs
 
     class Meta:
         model = Listing
@@ -69,6 +85,9 @@ class ListingSerializer(serializers.ModelSerializer):
             "area",
             "area_name",
             "city",
+            "neighborhood",
+            "latitude",
+            "longitude",
             "property_type",
             "bedrooms",
             "bathrooms",
@@ -324,6 +343,7 @@ class ConversationListSerializer(serializers.ModelSerializer):
     lead_name = serializers.CharField(source="lead.name")
     lead_phone = serializers.CharField(source="lead.phone_number")
     qualification = serializers.CharField(source="lead.qualification")
+    lead_deleted = serializers.SerializerMethodField()
     assigned_to_name = serializers.CharField(source="assigned_to.name", default="", read_only=True)
     handoff = serializers.SerializerMethodField()
     needs_input = serializers.SerializerMethodField()
@@ -336,6 +356,7 @@ class ConversationListSerializer(serializers.ModelSerializer):
             "lead_name",
             "lead_phone",
             "qualification",
+            "lead_deleted",
             "status",
             "assigned_to",
             "assigned_to_name",
@@ -346,6 +367,9 @@ class ConversationListSerializer(serializers.ModelSerializer):
             "handoff",
             "needs_input",
         ]
+
+    def get_lead_deleted(self, obj: Conversation) -> bool:
+        return obj.lead.deleted_at is not None
 
     def get_handoff(self, obj: Conversation) -> dict[str, Any] | None:
         handoff = Handoff.objects.filter(conversation=obj, resolved_at__isnull=True).first()

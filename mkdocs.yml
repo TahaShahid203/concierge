@@ -1,0 +1,102 @@
+site_name: Hearth
+site_description: A WhatsApp AI booking assistant for real estate. Portfolio project on simulated data.
+repo_url: https://github.com/TahaShahid203/concierge
+edit_uri: blob/dev/docs/
+docs_dir: docs
+site_dir: site
+use_directory_urls: false
+exclude_docs: |
+  data/
+  index.template.html
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-sunny, name: Switch to light mode}
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-night, name: Switch to dark mode}
+  font: false
+  icon: {repo: fontawesome/brands/github}
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - content.action.edit
+extra_css: [stylesheets/extra.css]
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed: {alternate_style: true}
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+plugins:
+  - search
+nav:
+  - Home: index.md
+  - Get started:
+      - Quickstart: tutorials/quickstart.md
+  - Guides:
+      - Use a real model: guides/real-model.md
+      - Reset the demo: guides/reset-demo.md
+      - Add listings and knowledge: guides/listings-and-knowledge.md
+      - Start a chat and capture leads: guides/start-a-chat.md
+      - Add your team: guides/team.md
+      - Steer the agent with instructions: guides/staff-instructions.md
+      - Use the staff assistant: guides/staff-assistant.md
+      - Run the quality gates: guides/quality-gates.md
+      - Add a tool: guides/add-a-tool.md
+  - Concepts:
+      - Architecture: concepts/architecture.md
+      - Life of a message: concepts/message-lifecycle.md
+      - The agent harness: concepts/agent-harness.md
+      - Booking and consent: concepts/booking.md
+      - Staff control: concepts/staff-control.md
+      - Removing things: concepts/removal.md
+      - Reliability: concepts/reliability.md
+  - Reference:
+      - Agent tools: reference/tools.md
+      - HTTP API: reference/api.md
+      - Data model: reference/data-model.md
+      - Configuration: reference/configuration.md
+      - Prompts: reference/prompts.md
+      - Measured results: reference/measured.md
+  - Decisions:
+      - Overview: adr/README.md
+      - "0001. Listing facts live in SQL; RAG is only for prose": adr/0001-structured-sql-for-listing-facts.md
+      - "0002. The model has no booking tool": adr/0002-the-model-cannot-book.md
+      - "0003. A narrow classifier decides what counts as 'yes'": adr/0003-narrow-confirmation-classifier.md
+      - "0004. Postgres remembers, Redis only delivers": adr/0004-postgres-is-the-source-of-truth.md
+      - "0005. Intents are declared first and verified in code": adr/0005-declare-intents-then-verify.md
+      - "0006. A plain Python agent loop, no framework": adr/0006-plain-python-agent-loop.md
+      - "0007. Staff can steer the agent, within four hard rails": adr/0007-staff-instructions-are-authoritative.md
+      - "0008. All writes go through services; the React app does all CRUD": adr/0008-react-only-crud-and-service-layer.md
+      - "0009. Live updates over WebSockets, published after commit": adr/0009-websockets-after-commit.md
+      - "0010. Natural pacing yes, pretending to be human no": adr/0010-identity-and-pacing.md
+      - "0011. Opt-out is whole-message STOP, STOPALL or UNSUBSCRIBE": adr/0011-opt-out-keywords.md
+      - "0012. Sending is at-least-once": adr/0012-at-least-once-sending.md
+      - "0013 The staff assistant proposes; the human approves": adr/0013-staff-assistant-proposes-humans-approve.md
+      - "0014 A staff instruction can authorise the lead-facing agent to schedule": adr/0014-instructions-authorise-scheduling.md
+      - "0015 Areas come from the address, not from a list staff maintain": adr/0015-areas-come-from-the-address.md
+      - "0016 Create and edit forms are full pages": adr/0016-forms-are-pages.md
+      - "0017 Removals keep chats and tell people": adr/0017-removals-keep-chats-and-tell-people.md
+  - Project:
+      - Honest limits: project/limits.md

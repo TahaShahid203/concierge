@@ -417,6 +417,39 @@ def add_summary(
 def staff_send(conversation: Conversation, staff: Any, text: str) -> Message:
     """A staff message to the lead. Sending takes over from the assistant if the staff member does not yet own the chat."""
     conversation = Conversation.all_objects.get(pk=conversation.pk)
+    if conversation.lead.deleted_at is not None:
+        raise ValueError("This lead was deleted, so the chat is read-only.")
     if conversation.status != ConversationStatus.HUMAN_ACTIVE or conversation.assigned_to_id != staff.pk:
         conversation = take_over(conversation, staff)
     return create_outbound(conversation, text, sender=Sender.STAFF, is_system_notice=True, paced=False)
+
+
+OUTREACH_GOAL = (
+    "Open the conversation: greet the lead and say you are reaching out from the agency, then ask what kind of home they want. "
+    "They did not write first, so do not thank them for contacting us. Your introduction line is added automatically, so do not add your own."
+)
+
+
+@transaction.atomic
+def start_outreach(staff: Any, phone: str, *, name: str = "", message: str = "") -> tuple[Conversation, Lead, bool]:
+    """Reach out first. The number becomes a lead; a typed opening is sent as the team, otherwise the assistant opens.
+
+    Returns (conversation, lead, assistant_should_run). The assistant stays in charge either way, so it takes over
+    when the lead replies. On real WhatsApp a first message outside the 24-hour window needs an approved template.
+    """
+    from apps.people import services as people
+
+    lead, created = people.get_or_create_lead(phone, name)
+    if lead.is_opted_out:
+        raise ValueError("This number has opted out. It cannot be messaged.")
+    if name and not lead.name:
+        lead.name = name[:120]
+        lead.save(update_fields=["name"])
+    conversation, _ = get_or_create_conversation(lead)
+    write_audit(staff, "CREATE" if created else "UPDATE", "Lead", lead.pk, {"outreach": True})
+    if message.strip():
+        create_outbound(conversation, message.strip(), sender=Sender.STAFF, is_system_notice=True, paced=False)
+        return conversation, lead, False
+    goal = OUTREACH_GOAL + (f" Their name is {lead.name}." if lead.name else "")
+    create_instruction(conversation, staff, goal)
+    return conversation, lead, True

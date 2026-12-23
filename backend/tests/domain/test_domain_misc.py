@@ -65,8 +65,14 @@ def test_qualification_rules():
 
 
 def test_missing_fields_respect_priority_and_declined():
-    facts = LeadFacts(bedrooms_min=2, declined=frozenset({"timeline"}))
+    facts = LeadFacts(bedrooms_min=2, name="Mia", declined=frozenset({"timeline"}))
     assert missing_fields(facts) == ["budget_max", "areas_wanted"]
+
+
+def test_a_nameless_lead_is_asked_their_name_first_unless_they_declined():
+    assert missing_fields(LeadFacts())[0] == "name"
+    assert "name" not in missing_fields(LeadFacts(declined=frozenset({"name"})))
+    assert "name" not in missing_fields(LeadFacts(name="Mia"))
 
 
 def test_handoff_parts_must_be_specific():
@@ -97,3 +103,10 @@ def test_conversation_and_viewing_state_machines():
         assert_viewing("AWAITING_STAFF", "CONFIRMED")
     with pytest.raises(IllegalTransition):
         assert_viewing("CANCELLED", "AWAITING_STAFF")
+
+
+def test_every_field_the_bot_may_ask_for_has_a_prompt_label():
+    from apps.agent.domain.context import FIELD_LABELS
+    from apps.people.domain.qualification import PRIORITY_FIELDS
+
+    assert set(FIELD_LABELS) == {"name", *PRIORITY_FIELDS}

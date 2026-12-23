@@ -10,6 +10,7 @@ from django.utils import timezone
 from apps.catalog.models import Area
 from apps.catalog.services import cheapest_available_price
 from apps.core.domain.money import to_cents
+from apps.core.services import write_audit
 from apps.people.domain.enums import ConsentEventType, Timeline
 from apps.people.domain.phone import normalize_phone
 from apps.people.domain.qualification import LeadFacts, compute_qualification, missing_fields
@@ -142,6 +143,31 @@ def record_consent(phone: str, event_type: ConsentEventType, keyword: str, messa
         lead.save(update_fields=["is_opted_out", "updated_at"])
 
 
+def set_do_not_message(lead: Lead, staff: Any, blocked: bool, reason: str = "") -> None:
+    """Staff records that a lead must not be messaged (or may be again). Same effect as the lead texting STOP or START,
+    kept in the consent history with who did it and why."""
+    if lead.is_opted_out == blocked:
+        return
+    ConsentEvent.objects.create(
+        phone_number=lead.phone_number,
+        lead=lead,
+        event_type=ConsentEventType.OPT_OUT if blocked else ConsentEventType.OPT_IN,
+        keyword="STAFF",
+        source="STAFF",
+        recorded_by=staff if getattr(staff, "pk", None) else None,
+        reason=reason.strip()[:200],
+    )
+    lead.is_opted_out = blocked
+    lead.save(update_fields=["is_opted_out", "updated_at"])
+    write_audit(
+        staff,
+        "UPDATE",
+        "Lead",
+        lead.pk,
+        {"is_opted_out": [not blocked, blocked], "source": "STAFF", "reason": reason.strip()[:200]},
+    )
+
+
 def mark_asked(lead: Lead, fields: list[str]) -> None:
     counts = dict(lead.asked_counts)
     for f in fields:
@@ -153,36 +179,17 @@ def mark_asked(lead: Lead, fields: list[str]) -> None:
 # --- delete / forget ---------------------------------------------------------------------------
 
 
-def lead_delete_impact(lead: Lead) -> dict[str, int]:
-    from apps.conversations.models import Conversation
-    from apps.viewings.domain.enums import OPEN_REQUEST_STATUSES
-    from apps.viewings.models import ViewingRequest
+def lead_delete_impact(lead: Lead) -> dict[str, Any]:
+    from apps.core import removal
 
-    return {
-        "conversations": Conversation.objects.filter(lead=lead).count(),
-        "open_viewing_requests": ViewingRequest.objects.filter(
-            lead=lead, status__in=[s.value for s in OPEN_REQUEST_STATUSES]
-        ).count(),
-    }
+    return removal.plan_lead(lead).payload()
 
 
-@transaction.atomic
-def soft_delete_lead(lead: Lead, staff: Any = None) -> dict[str, int]:
-    """Hide the lead and its conversation, cancel open requests. History is kept, not erased."""
-    from apps.conversations.models import Conversation
-    from apps.core.services import write_audit
-    from apps.viewings.domain.enums import OPEN_REQUEST_STATUSES
-    from apps.viewings.models import ViewingRequest
-    from apps.viewings.services import cancel_request
+def soft_delete_lead(lead: Lead, staff: Any = None, *, notify: bool = True) -> dict[str, Any]:
+    """Hide the lead, cancel what they had booked and close their chats. Chats and messages are kept."""
+    from apps.core import removal
 
-    impact = lead_delete_impact(lead)
-    for request in ViewingRequest.objects.filter(lead=lead, status__in=[s.value for s in OPEN_REQUEST_STATUSES]):
-        cancel_request(request, "lead removed")
-    for conversation in Conversation.objects.filter(lead=lead):
-        conversation.mark_deleted()
-    lead.mark_deleted()
-    write_audit(staff, "DELETE", "Lead", lead.pk, impact)
-    return impact
+    return removal.remove_lead(lead, staff, notify=notify)
 
 
 @transaction.atomic
@@ -192,8 +199,10 @@ def forget_lead(lead: Lead, staff: Any = None) -> None:
     import hashlib
 
     from apps.conversations.models import Message
+    from apps.core import removal
     from apps.core.services import write_audit
 
+    removal.wind_down_lead(lead, staff, notify=False, reason="lead erased")  # an erased person is not messaged
     digest = hashlib.sha256(lead.phone_number.encode()).hexdigest()[:20]
     ConsentEvent.objects.filter(phone_number=lead.phone_number).update(phone_number=f"sha256:{digest}", lead=None)
     Message.objects.filter(conversation__lead=lead).update(body="[erased]", payload=None)

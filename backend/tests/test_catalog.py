@@ -103,3 +103,12 @@ def test_prompt_files_cannot_change_without_a_version_bump():
         assert before["sha256"] == now["sha256"] or before["version"] != now["version"], (
             f"{name}.md changed without a version bump; bump `version:` then run `manage.py prompt_lock`"
         )
+
+
+def test_a_search_about_one_listing_also_finds_staff_written_neighbourhood_notes(listing):
+    doc = Document.objects.create(
+        kind="NEIGHBORHOOD", title="Linden Park", body="Linden Park is a 4-minute walk from the flat. It has a playground and a pond."
+    )
+    catalog.index_document(doc)
+    found = catalog.search_chunks("walk to the park playground", "NEIGHBORHOOD", listing)
+    assert any("4-minute walk" in r["text"] for r in found)

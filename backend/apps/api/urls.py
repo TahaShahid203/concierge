@@ -26,6 +26,7 @@ urlpatterns = [
     path("settings/", views.agency_settings),
     path("assistant/messages/", views.assistant_messages),
     path("assistant/actions/<int:action_id>/<str:decision>/", views.assistant_action),
+    path("geocode/", views.geocode),
     path("health/", views.health),
     path("forms/qualification/", views.forms),
     path("sim/send/", views.sim_send),

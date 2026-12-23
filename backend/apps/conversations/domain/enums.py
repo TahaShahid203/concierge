@@ -93,6 +93,7 @@ class ShortlistStatus(StrEnum):
     REJECTED = "REJECTED"
     VIEWING_REQUESTED = "VIEWING_REQUESTED"
     VIEWING_BOOKED = "VIEWING_BOOKED"
+    UNAVAILABLE = "UNAVAILABLE"  # the listing was removed
 
 
 class InstructionStatus(StrEnum):

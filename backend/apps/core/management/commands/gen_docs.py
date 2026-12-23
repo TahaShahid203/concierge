@@ -100,7 +100,7 @@ class Command(BaseCommand):
         height = max(b["y"] + b["h"] for b in boxes.values()) + 40
         parts = [
             f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" '
-            f'width="100%" role="img" aria-label="Concierge entity relationship diagram" font-family="{FONT}">',
+            f'width="100%" role="img" aria-label="Hearth entity relationship diagram" font-family="{FONT}">',
             '<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/>'
             '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>',
             "<style>.t{fill:#fff;stroke:#cbd5e1;stroke-width:1.2}.n{font-size:13px;font-weight:700;fill:#fff}.r{font-size:10.5px;fill:#334155}"
@@ -202,7 +202,7 @@ class Command(BaseCommand):
         ]
         parts = [
             '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 940 760" width="100%" role="img" '
-            f'aria-label="Message flow through Concierge" font-family="{FONT}">',
+            f'aria-label="Message flow through Hearth" font-family="{FONT}">',
             '<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>',
             "<style>.b{fill:#fff;stroke:#cbd5e1;stroke-width:1.3}.h{font-size:14px;font-weight:700;fill:#0f172a}.s{font-size:11px;fill:#475569}.e{fill:none;stroke:#94a3b8;stroke-width:1.6;stroke-dasharray:5 5}"
             ".bd{fill:#2f6fed}.bn{font-size:11px;font-weight:700;fill:#fff}.lg{font-size:12.5px;fill:#334155}"

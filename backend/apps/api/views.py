@@ -23,11 +23,13 @@ from rest_framework.throttling import ScopedRateThrottle
 
 from apps.agent.models import AgentRun, ProposedAction, StaffChatMessage
 from apps.api import serializers as s
+from apps.catalog import geocode as geocoding
 from apps.catalog import services as catalog
 from apps.catalog.models import Area, Document, Listing
 from apps.conversations import services as conv
 from apps.conversations.domain.enums import ConversationStatus
 from apps.conversations.models import Conversation, Handoff, Message
+from apps.core import removal
 from apps.core.models import AgencySettings, AuditEntry
 from apps.core.services import write_audit
 from apps.ingest.domain.signature import simulator_signature
@@ -73,6 +75,28 @@ def me(request: Request) -> Response:
     return Response(s.StaffSerializer(request.user).data)
 
 
+@api_view(["GET"])
+def geocode(request: Request) -> Response:
+    """?q=address text, or ?lat=&lng= for a dropped pin. Used by the listing form's map."""
+    try:
+        if q := request.query_params.get("q", "").strip():
+            return Response(geocoding.search(q))
+        lat, lng = request.query_params.get("lat"), request.query_params.get("lng")
+        if lat and lng:
+            place = geocoding.reverse(float(lat), float(lng))
+            return Response([place] if place else [])
+    except ValueError as exc:
+        raise ValidationError("lat and lng must be numbers.") from exc
+    except geocoding.GeocodeError as exc:
+        return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+    raise ValidationError("Give q (an address) or lat and lng.")
+
+
+def _notify(request: Request) -> bool:
+    """Deletes tell the affected people by default; the confirmation dialog sends notify=0 when staff untick it."""
+    return request.query_params.get("notify", "1") != "0"
+
+
 # --- conversations -----------------------------------------------------------------------------
 
 
@@ -84,6 +108,8 @@ class ConversationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         qs = Conversation.objects.select_related("lead", "assigned_to").annotate(
             urgent=Exists(open_handoff.filter(priority="URGENT"))
         )
+        if self.action != "list":
+            return qs  # a closed chat must stay reachable by id (the Closed tab, a deleted lead's chat)
         queue = self.request.query_params.get("queue", "all")
         user = self.request.user
         if queue == "needs_you":
@@ -151,6 +177,24 @@ class ConversationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         if conversation.status != ConversationStatus.HUMAN_ACTIVE:
             return Response({"detail": "Take over first, then hand back."}, status=status.HTTP_409_CONFLICT)
         return Response(self._detail(conv.hand_back(conversation, request.user, request.data.get("note", ""))))
+
+    @action(detail=False, methods=["post"])
+    def start(self, request: Request) -> Response:
+        """Message a new or existing number first. A new number becomes a lead; the assistant takes it from there."""
+        try:
+            conversation, lead, assistant_opens = conv.start_outreach(
+                request.user,
+                str(request.data.get("phone", "")),
+                name=str(request.data.get("name", "")).strip(),
+                message=str(request.data.get("message", "")),
+            )
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+        if assistant_opens:
+            from apps.agent.tasks import run_turn
+
+            transaction.on_commit(lambda: run_turn.delay(conversation.pk, "STAFF_INSTRUCTION"))
+        return Response({"conversation_id": conversation.pk, "lead_id": lead.pk}, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])
     def close(self, request: Request, pk: str | None = None) -> Response:
@@ -301,12 +345,19 @@ class LeadViewSet(AuditedViewSet):
             qs = qs.filter(Q(name__icontains=term) | Q(phone_number__icontains=term))
         return qs
 
-    def perform_destroy(self, instance: Lead) -> None:
-        people.soft_delete_lead(instance, self.request.user)
+    def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return Response(people.soft_delete_lead(self.get_object(), request.user, notify=_notify(request)))
 
     @action(detail=True, methods=["get"], url_path="delete-impact")
     def delete_impact(self, request: Request, pk: str | None = None) -> Response:
         return Response(people.lead_delete_impact(self.get_object()))
+
+    @action(detail=True, methods=["post"], url_path="do-not-message")
+    def do_not_message(self, request: Request, pk: str | None = None) -> Response:
+        lead = self.get_object()
+        blocked = bool(request.data.get("blocked", True))
+        people.set_do_not_message(lead, request.user, blocked, str(request.data.get("reason", "")))
+        return Response({"is_opted_out": lead.is_opted_out})
 
     @action(detail=True, methods=["post"])
     def forget(self, request: Request, pk: str | None = None) -> Response:
@@ -332,8 +383,8 @@ class ListingViewSet(AuditedViewSet):
         super().perform_update(serializer)
         catalog.index_listing(serializer.instance)
 
-    def perform_destroy(self, instance: Listing) -> None:
-        catalog.soft_delete_listing(instance, self.request.user)
+    def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return Response(catalog.soft_delete_listing(self.get_object(), request.user, notify=_notify(request)))
 
     @action(detail=True, methods=["get"], url_path="delete-impact")
     def delete_impact(self, request: Request, pk: str | None = None) -> Response:
@@ -379,12 +430,15 @@ class StaffViewSet(AuditedViewSet):
     queryset = Staff.objects.order_by("name")
     model_name = "Staff"
 
-    def perform_destroy(self, instance: Staff) -> None:
-        if instance.pk == self.request.user.pk:
-            raise ValidationError("You cannot remove yourself.")
-        instance.is_active = False
-        instance.save(update_fields=["is_active"])
-        super().perform_destroy(instance)
+    def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        try:
+            return Response(removal.remove_staff(self.get_object(), request.user))
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+
+    @action(detail=True, methods=["get"], url_path="delete-impact")
+    def delete_impact(self, request: Request, pk: str | None = None) -> Response:
+        return Response(removal.plan_staff(self.get_object()).payload())
 
 
 class ViewingViewSet(AuditedViewSet):
@@ -397,6 +451,8 @@ class ViewingViewSet(AuditedViewSet):
         qs = Viewing.objects.select_related("listing", "host").order_by("starts_at")
         if self.request.query_params.get("upcoming"):
             qs = qs.filter(starts_at__gte=timezone.now() - dt.timedelta(hours=1), status="SCHEDULED")
+        if listing := self.request.query_params.get("listing"):
+            qs = qs.filter(listing_id=listing)
         return qs
 
     def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
@@ -414,8 +470,12 @@ class ViewingViewSet(AuditedViewSet):
                 else Response({"detail": str(exc)[:200]}, status=status.HTTP_400_BAD_REQUEST)
             )
 
-    def perform_destroy(self, instance: Viewing) -> None:
-        viewings.cancel_viewing_block(instance, self.request.user)
+    def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return Response(removal.cancel_viewing(self.get_object(), request.user, notify=_notify(request)))
+
+    @action(detail=True, methods=["get"], url_path="delete-impact")
+    def delete_impact(self, request: Request, pk: str | None = None) -> Response:
+        return Response(removal.plan_viewing(self.get_object()).payload())
 
 
 class HandoffViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):

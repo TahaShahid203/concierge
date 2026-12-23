@@ -107,7 +107,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
 }
-SPECTACULAR_SETTINGS = {"TITLE": "Concierge API", "VERSION": "1.0.0"}
+SPECTACULAR_SETTINGS = {"TITLE": "Hearth API", "VERSION": "1.0.0"}
 
 # Channel
 CHANNEL = env("CHANNEL", "SIMULATOR")

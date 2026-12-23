@@ -99,6 +99,7 @@ ALWAYS_TOOLS = [
     "handoff_to_human",
 ]
 FIELD_LABELS = {
+    "name": "name (what to call them)",
     "budget_max": "budget_max (their price range)",
     "bedrooms_min": "bedrooms_min",
     "areas_wanted": "areas_wanted",
@@ -226,7 +227,12 @@ def build_context(inp: ContextInput) -> BuiltContext:
     user_parts = []
     if history:
         user_parts.append(f"<history>\n{history}\n</history>")
-    if inp.staff_instruction_run:
+    if inp.staff_instruction_run and not history:
+        user_parts.append(
+            "Nobody has written in this conversation yet. Staff asked you to open it: write the first message to the lead now, "
+            "following the staff instruction. Keep it short, friendly and about one thing."
+        )
+    elif inp.staff_instruction_run:
         user_parts.append(
             "Staff just added an instruction. Reply to the lead only if the instruction calls for it; otherwise declare no intents and send no messages."
         )

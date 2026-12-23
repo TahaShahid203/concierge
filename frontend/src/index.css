@@ -1,0 +1,35 @@
+@import "@fontsource-variable/public-sans";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* "Clear day": ink on paper, one teal accent. The accent means three things only:
+   the primary action, the current selection, and "this needs you". Everything else is ink and grey. */
+:root {
+  --bg: #f6f8fa; --paper: #ffffff; --ink: #111827; --ink2: #4b5563; --ink3: #8a93a2; --line: #e2e7ec;
+  --acc: #0b7a75; --acc-ink: #ffffff; --acc-soft: #e1f1ef; --acc-hover: #086762;
+  --good: #17875a; --bad: #c73a3a; --warn: #a86a0c;
+  --good-soft: #e3f3ea; --bad-soft: #fbe9e9; --warn-soft: #fbf0dc;
+  --surface2: #eef1f4; --surface3: #e4e8ec; --ring: rgba(11, 122, 117, 0.35);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --paper: #151a21; --ink: #f0f3f6; --ink2: #aab3bf; --ink3: #7b8594; --line: #262d36;
+    --acc: #2fb5ad; --acc-ink: #06201f; --acc-soft: #12302f; --acc-hover: #43c7bf;
+    --good: #3fc389; --bad: #ef6f6f; --warn: #e0a63a;
+    --good-soft: #12281f; --bad-soft: #2f1717; --warn-soft: #2d2411;
+    --surface2: #1b222b; --surface3: #232b36; --ring: rgba(47, 181, 173, 0.45);
+    color-scheme: dark;
+  }
+}
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Public Sans Variable", system-ui, sans-serif; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--acc-soft); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.scroll-thin::-webkit-scrollbar { width: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 8px; }
+@keyframes dots { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+.dots span { animation: dots 1.2s infinite; } .dots span:nth-child(2) { animation-delay: .2s } .dots span:nth-child(3) { animation-delay: .4s }
+@media (prefers-reduced-motion: reduce) { .dots span { animation: none; opacity: .6 } }
