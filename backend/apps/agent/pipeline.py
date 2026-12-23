@@ -160,7 +160,10 @@ def _verify(ctx: ToolContext, loop: LoopResult, instructions: list[str], trigger
             problems.append("The reply is empty.")
         check = verify.check_intents(ctx.declared, loop.final, ctx.ok_calls, reply)
         problems += check.problems
-    sources = [*ctx.result_texts, *ctx.lead_texts, *instructions]
+    # A listing's own name ("Sunny 2-bed on Elm") is not a claim about bedrooms, so names of listings this lead was
+    # already shown count as sources too.
+    shown = ConversationListing.objects.filter(conversation=ctx.conversation).values_list("listing__title", flat=True)
+    sources = [*ctx.result_texts, *ctx.lead_texts, *instructions, *shown]
     unsupported = verify.unsupported_facts(reply, sources)
     if unsupported:
         problems.append(f"These facts were not returned by a tool this turn: {unsupported}. Use only tool results.")
@@ -380,7 +383,9 @@ def _run_locked(
         summary=summary,
     )
     run.instructions_used.set(instructions)
-    lead_history = [h.text for h in inp.history if h.sender == "LEAD"]
+    # Facts already said in this conversation (by the lead, the assistant after its own checks, or staff) may be repeated,
+    # such as a time the buyer is now confirming. Anything new must still come from a tool result.
+    lead_history = [h.text for h in inp.history]
     grants = {listing.pk for i in instructions for listing in i.access_secret_listings.all()}
     client = get_llm()
     ctx = ToolContext(

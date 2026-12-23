@@ -286,3 +286,44 @@ def test_an_opening_run_tells_the_model_to_write_the_first_message(conversation)
 
     inp, _ = state_mod.build_input(conversation, [], timezone.now(), staff_run=True)
     assert "write the first message" in build_context(inp).user
+
+
+def test_a_listing_name_with_a_bed_count_is_not_an_unsupported_fact(listing, conversation):
+    from apps.agent.domain import verify
+    from apps.conversations.models import ConversationListing
+
+    listing.title = "Sunny 2-bed on Elm"
+    listing.save()
+    ConversationListing.objects.create(conversation=conversation, listing=listing, handle=1)
+    assert verify.unsupported_facts("Your request for Sunny 2-bed on Elm is with the team.", []) == ["bed 2"]
+    # with the shown listing's name as a source, the same reply passes the fact check
+    sources = list(
+        ConversationListing.objects.filter(conversation=conversation).values_list("listing__title", flat=True)
+    )
+    assert verify.unsupported_facts("Your request for Sunny 2-bed on Elm is with the team.", sources) == []
+
+
+def test_a_time_already_offered_in_the_conversation_can_be_repeated_back(listing):
+    """The buyer says yes to a time staff offered earlier; restating it is not an invented fact."""
+    conversation = Conversation.objects.create(lead=Lead.objects.create(phone_number=PHONE))
+    ConversationListing.objects.create(conversation=conversation, listing=listing, handle=1)
+    Message.objects.create(
+        conversation=conversation,
+        direction="OUTBOUND",
+        sender="STAFF",
+        body="Our team can show it on Mon 28 Dec, 10:00. Which works for you?",
+        status="SENT",
+        created_at=timezone.now() - dt.timedelta(hours=1),
+    )
+    decl = turn(call("declare_intents", intents=[{"type": "LISTING_QUESTION", "target": "L1"}]))
+    ok = turn(
+        call(
+            "final_answer",
+            messages=["Lovely, Mon 28 Dec, 10:00 it is."],
+            dispositions=[{"intent": "LISTING_QUESTION", "status": "DONE", "target": "L1"}],
+        )
+    )
+    set_client_for_tests(ScriptedLLM([decl, turn(call("get_listing", listing="L1")), ok]))
+    say("Monday works", "S1")
+    assert "Mon 28 Dec, 10:00" in bot_text(conversation)
+    assert not Handoff.objects.exists()

@@ -171,7 +171,11 @@ def search_chunks(
         | Q(listing__isnull=False, listing__deleted_at__isnull=True, listing__status__in=SEARCHABLE_STATUSES)
     )
     if listing is not None:
-        qs = qs.filter(listing=listing)
+        # That listing's own text, plus the knowledge entries (FAQ, policy, neighbourhood notes) of the requested kind.
+        notes = Q(document__isnull=False)
+        if scope in {k.value for k in DocumentKind}:
+            notes &= Q(document__kind=scope)
+        qs = qs.filter(Q(listing=listing) | notes)
     elif scope == "LISTING_DESCRIPTION":
         qs = qs.filter(listing__isnull=False)
     elif scope in {k.value for k in DocumentKind}:
