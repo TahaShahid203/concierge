@@ -244,7 +244,7 @@ class ListUpcomingViewings(Tool):
                     "when": format_range(v.starts_at, v.ends_at, ctx.timezone),
                     "listing": v.listing.title,
                     "type": v.viewing_type,
-                    "booked": viewings.spots_left(v) and v.capacity - viewings.spots_left(v),
+                    "booked": v.capacity - viewings.spots_left(v),
                     "capacity": v.capacity,
                     "host": str(v.host) if v.host else None,
                 }
