@@ -107,7 +107,9 @@ def test_prompt_files_cannot_change_without_a_version_bump():
 
 def test_a_search_about_one_listing_also_finds_staff_written_neighbourhood_notes(listing):
     doc = Document.objects.create(
-        kind="NEIGHBORHOOD", title="Linden Park", body="Linden Park is a 4-minute walk from the flat. It has a playground and a pond."
+        kind="NEIGHBORHOOD",
+        title="Linden Park",
+        body="Linden Park is a 4-minute walk from the flat. It has a playground and a pond.",
     )
     catalog.index_document(doc)
     found = catalog.search_chunks("walk to the park playground", "NEIGHBORHOOD", listing)

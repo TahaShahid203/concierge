@@ -251,3 +251,19 @@ def test_two_quick_messages_are_answered_in_order_one_at_a_time(api, staff):
         StaffChatMessage.objects.filter(staff=staff, role="ASSISTANT").order_by("id").values_list("content", flat=True)
     )
     assert replies == ["first answer", "second answer"]
+
+
+def test_upcoming_viewings_counts_a_full_viewing_as_booked(staff, listing, lead, t0):
+    from apps.agent.staff_assistant.context import StaffToolContext
+    from apps.agent.staff_assistant.tools import ListUpcomingViewings, UpcomingArgs
+    from apps.viewings.models import Booking
+
+    full = Viewing.objects.create(
+        listing=listing, viewing_type="PRIVATE", starts_at=t0, ends_at=t0 + dt.timedelta(minutes=30), capacity=1
+    )
+    Booking.objects.create(viewing=full, lead=lead, idempotency_key="maya")
+    ctx = StaffToolContext(staff=staff, now=timezone.now(), timezone="America/Chicago")
+
+    rows = ListUpcomingViewings().execute(ctx, UpcomingArgs())["viewings"]
+
+    assert [(r["viewing"], r["booked"], r["capacity"]) for r in rows] == [(full.pk, 1, 1)]
